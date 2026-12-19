@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { FakeFirebaseAuth, fakeUser } from '../../testing/fake-firebase-auth';
-import { AuthService } from './auth.service';
+import { AuthService, googleSignInProvider } from './auth.service';
 import { FIREBASE_AUTH } from './firebase-auth';
 import { GuestStorage } from './guest-storage.service';
 
@@ -41,6 +41,10 @@ describe('AuthService', () => {
       email: 'user-a@example.com',
       displayName: null,
     });
+  });
+
+  it("asks Google to show its account picker, so a shared browser doesn't reuse the last guest's account", () => {
+    expect(googleSignInProvider().getCustomParameters()).toEqual({ prompt: 'select_account' });
   });
 
   it('returns the restored guest when the session is ready', async () => {

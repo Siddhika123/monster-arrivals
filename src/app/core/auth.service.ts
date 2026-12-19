@@ -70,7 +70,7 @@ export class AuthService {
 
   /** Must be called straight from a tap, or the browser may block the popup. */
   async signInWithGoogle(): Promise<void> {
-    await signInWithPopup(this.auth, new GoogleAuthProvider());
+    await signInWithPopup(this.auth, googleSignInProvider());
   }
 
   /** Emails a sign-in link that brings the guest back to `next` after sign-in. */
@@ -123,6 +123,17 @@ export class AuthService {
       return false;
     }
   }
+}
+
+/**
+ * Google sign-in that always shows the account picker. Signing out of the app
+ * leaves the browser signed in to Google, so without the picker the next guest
+ * on a shared browser could be put straight into the last guest's account.
+ */
+export function googleSignInProvider(): GoogleAuthProvider {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return provider;
 }
 
 function toGuestAccount(user: User): GuestAccount {
