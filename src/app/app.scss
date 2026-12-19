@@ -15,6 +15,22 @@
   padding: var(--space-lg) var(--space-md);
 }
 
+// Restoring a session usually takes a moment. The text only appears if it
+// takes longer, so a fast restore doesn't flash it.
+.loading {
+  color: var(--color-text-muted);
+  animation: appear-late 1ms 400ms both;
+}
+
+@keyframes appear-late {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
 // 600px and up: one white card, centered on the gray page.
 @media (min-width: 600px) {
   .main {

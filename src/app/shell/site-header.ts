@@ -16,13 +16,19 @@ import { Component } from '@angular/core';
   styles: `
     .header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-md);
+      gap: var(--space-xs) var(--space-md);
       min-height: 64px;
       padding: var(--space-sm) var(--space-md);
       background: var(--color-surface);
       border-bottom: 1px solid var(--color-divider);
+    }
+
+    .account {
+      min-width: 0;
+      margin-inline-start: auto;
     }
 
     .wordmark {

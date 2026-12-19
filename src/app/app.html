@@ -1,7 +1,12 @@
 <div class="shell">
-  <app-site-header />
+  <app-site-header>
+    <app-site-account />
+  </app-site-header>
   <main class="main">
     <div class="panel">
+      @if (!firstScreenOpened()) {
+        <p class="loading" role="status">Loading…</p>
+      }
       <router-outlet />
     </div>
   </main>
