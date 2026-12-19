@@ -39,6 +39,15 @@
     </button>
   </div>
 } @else {
+  @if (sessionEnded) {
+    <p class="session-ended">
+      <app-icon name="warning" />
+      <span>
+        You were signed out, so your details weren't sent. Sign in with the same account to pick up
+        where you left off.
+      </span>
+    </p>
+  }
   <p class="lead">Sign in to share your flight details.</p>
 
   <button

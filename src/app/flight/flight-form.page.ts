@@ -5,13 +5,15 @@ import {
   afterNextRender,
   Component,
   computed,
+  DOCUMENT,
   effect,
+  ElementRef,
   inject,
   Injector,
   signal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { MatAutocomplete, MatAutocompleteTrigger, MatOption } from '@angular/material/autocomplete';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -26,13 +28,14 @@ import {
   MatSuffix,
 } from '@angular/material/input';
 import { MatTimepicker, MatTimepickerInput, MatTimepickerToggle } from '@angular/material/timepicker';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { format, isValid } from 'date-fns';
-import { map } from 'rxjs';
-import type { GuestAccount } from '../core/auth.service';
+import { fromEvent, map, merge } from 'rxjs';
+import { AuthService, type GuestAccount } from '../core/auth.service';
 import { revealAllErrors } from '../core/error-timing';
 import { GuestStorage } from '../core/guest-storage.service';
 import { AppIcon } from '../shell/icon';
+import type { SignInScreenState } from '../sign-in/sign-in.page';
 import { findAirlineByName, findAirlines } from './airlines';
 import { CalendarHeader } from './calendar-header';
 import { arrivalTimeOptions, provideFlightDates } from './date-formats';
@@ -49,10 +52,20 @@ import {
   MIN_GUESTS,
   parseGuestCount,
 } from './flight-form.schema';
-import { normalizeFlightNumber } from './flight-info.api';
+import {
+  buildFlightInfoPayload,
+  FlightDetails,
+  FlightInfoPayload,
+  normalizeFlightNumber,
+} from './flight-info.api';
+import { FlightSubmission } from './flight-submission';
+import { FailedOutcome, outcomeMessage } from './submit-outcome';
 
 /** The comments counter appears once the guest has used three quarters of the limit. */
 const COMMENT_COUNTER_FROM = 375;
+
+/** After this long without a reply, screen readers hear that sending goes on. */
+const STILL_SENDING_AFTER_MS = 5_000;
 
 /** Each field's input, in screen order, for the error summary's links. */
 const INPUT_IDS: Record<keyof FlightFormModel, string> = {
@@ -97,10 +110,15 @@ const INPUT_IDS: Record<keyof FlightFormModel, string> = {
 })
 export class FlightFormPage {
   private readonly storage = inject(GuestStorage);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly submission = inject(FlightSubmission);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly injector = inject(Injector);
+  private readonly window = inject(DOCUMENT).defaultView;
   private readonly account = inject(ActivatedRoute).snapshot.data['account'] as GuestAccount | null;
   private readonly summary = viewChild(ErrorSummary);
+  private readonly outcomePanel = viewChild<ElementRef<HTMLElement>>('outcomePanel');
 
   private readonly restoredDraft = this.account
     ? fromFlightDraft(this.storage.loadDraft(this.account.uid))
@@ -113,9 +131,14 @@ export class FlightFormPage {
     flightFormSchema,
     {
       submission: {
-        // Sending is added together with the screen's outcome messages.
-        action: async () => undefined,
+        // Signal Forms ignores a submit while this runs, so a double tap or a
+        // second Enter sends once.
+        action: async (fields) => {
+          await this.send(fields().value());
+          return undefined;
+        },
         onInvalid: (fields) => {
+          this.failure.set(null);
           revealAllErrors(fields);
           this.submitFailed.set(true);
           afterNextRender(() => this.summary()?.focus(), { injector: this.injector });
@@ -125,6 +148,26 @@ export class FlightFormPage {
   );
 
   private readonly submitFailed = signal(false);
+
+  /** How the last submit failed, shown above the button until the next submit. */
+  protected readonly failure = signal<FailedOutcome | null>(null);
+  protected readonly failureMessage = computed(() => {
+    const failure = this.failure();
+    return failure ? outcomeMessage(failure) : null;
+  });
+
+  private readonly online = signal(this.isOnline());
+  /** After an offline failure, sending again waits until the connection returns. */
+  protected readonly waitingForConnection = computed(
+    () => this.failure()?.kind === 'offline' && !this.online(),
+  );
+  protected readonly submitting = computed(() => this.flightForm().submitting());
+  protected readonly submitLabel = computed(() => {
+    if (this.submitting()) {
+      return 'Submitting…';
+    }
+    return this.failure() ? 'Send details again' : 'Send flight details';
+  });
 
   protected readonly errors = {
     airline: computed(() => fieldErrorMessage(this.flightForm.airline)),
@@ -205,6 +248,27 @@ export class FlightFormPage {
         this.storage.clearDraft();
       }
     });
+
+    // Another tab signed out (or in as someone else): this form is no longer
+    // the signed-in guest's, so go to sign-in, which comes back to the form.
+    // It's the address the header's own sign-out uses, so the two agree. A
+    // submit that finds the session gone moves there itself, with a notice,
+    // so it is left to finish.
+    let wasSignedIn = false;
+    effect(() => {
+      if (this.auth.user()?.uid === this.account?.uid) {
+        wasSignedIn = true;
+      } else if (wasSignedIn && !this.submitting()) {
+        void this.router.navigateByUrl('/sign-in');
+      }
+    });
+
+    const window = this.window;
+    if (window) {
+      merge(fromEvent(window, 'online'), fromEvent(window, 'offline'))
+        .pipe(takeUntilDestroyed())
+        .subscribe(() => this.connectionChanged());
+    }
   }
 
   /** Puts the airline's code into the flight number, unless the guest typed more than a code. */
@@ -217,6 +281,57 @@ export class FlightFormPage {
     }
     flightNumber.value.set(airline.code);
     this.announcer.announce(`Flight number starts with ${airline.code}.`);
+  }
+
+  private async send(model: FlightFormModel): Promise<void> {
+    this.failure.set(null);
+    const payload = buildFlightInfoPayload(toFlightDetails(model));
+    const stillSending = setTimeout(
+      () => this.announcer.announce('Still sending…'),
+      STILL_SENDING_AFTER_MS,
+    );
+    const outcome = await this.submission.submit(payload).finally(() => clearTimeout(stillSending));
+
+    switch (outcome.kind) {
+      case 'success':
+        await this.finish(payload);
+        return;
+      case 'sessionEnded':
+        // Autosave already holds the draft, and it comes back when the guest
+        // signs in again with the same account.
+        await this.router.navigate(['/sign-in'], {
+          queryParams: { next: 'flight' },
+          state: { sessionEnded: true } satisfies SignInScreenState,
+        });
+        return;
+      default:
+        this.online.set(this.isOnline());
+        this.failure.set(outcome);
+        afterNextRender(() => this.outcomePanel()?.nativeElement.focus(), {
+          injector: this.injector,
+        });
+    }
+  }
+
+  /** Keeps what was sent for the done screen, then replaces the form in history. */
+  private async finish(payload: FlightInfoPayload): Promise<void> {
+    if (this.account) {
+      this.storage.saveDoneSummary(this.account.uid, payload);
+    }
+    this.storage.clearDraft();
+    await this.router.navigateByUrl('/done', { replaceUrl: true });
+  }
+
+  private connectionChanged(): void {
+    const wasWaiting = this.waitingForConnection();
+    this.online.set(this.isOnline());
+    if (wasWaiting && this.online()) {
+      this.announcer.announce("You're back online. You can send your details again.");
+    }
+  }
+
+  private isOnline(): boolean {
+    return this.window?.navigator.onLine ?? true;
   }
 
   protected changeGuests(step: 1 | -1, event: Event): void {
@@ -233,4 +348,16 @@ export class FlightFormPage {
     this.flightForm.numOfGuests().value.set(String(next));
     this.announcer.announce(next === 1 ? '1 guest' : `${next} guests`);
   }
+}
+
+/** The form's values as the endpoint client takes them. Only called for a valid form. */
+function toFlightDetails(model: FlightFormModel): FlightDetails {
+  return {
+    airline: model.airline,
+    flightNumber: model.flightNumber,
+    arrivalDate: model.arrivalDate!,
+    arrivalTime: model.arrivalTime!,
+    numOfGuests: parseGuestCount(model.numOfGuests)!,
+    comments: model.comments,
+  };
 }

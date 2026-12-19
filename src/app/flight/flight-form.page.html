@@ -144,5 +144,38 @@
     <mat-error>{{ errors.comments() }}</mat-error>
   </mat-form-field>
 
-  <button matButton="filled" type="submit" class="submit">Send flight details</button>
+  @if (failureMessage(); as message) {
+    <div
+      #outcomePanel
+      class="outcome"
+      role="alert"
+      tabindex="-1"
+      aria-labelledby="outcome-title"
+    >
+      <h2 id="outcome-title" class="outcome-title">
+        <app-icon name="error" />
+        {{ message.title }}
+      </h2>
+      <p>{{ message.text }}</p>
+    </div>
+  }
+
+  <div class="send">
+    <!-- While sending, the button keeps its color and only reads as unavailable. -->
+    <button
+      matButton="filled"
+      type="submit"
+      class="submit"
+      [disabled]="waitingForConnection()"
+      disabledInteractive
+      [aria-disabled]="submitting() || waitingForConnection()"
+      [class.is-busy]="submitting()"
+      [attr.aria-describedby]="waitingForConnection() ? 'send-when-online' : null"
+    >
+      {{ submitLabel() }}
+    </button>
+    @if (waitingForConnection()) {
+      <p id="send-when-online" class="send-note">You can send again once you're back online.</p>
+    }
+  </div>
 </form>

@@ -1,9 +1,12 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ErrorStateMatcher } from '@angular/material/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { inTimeZone } from '../../testing/time-zone';
-import type { GuestAccount } from '../core/auth.service';
+import { AuthService, type GuestAccount } from '../core/auth.service';
 import { AfterEditErrorStateMatcher } from '../core/error-timing';
 import { GuestStorage } from '../core/guest-storage.service';
 import { FlightFormPage } from './flight-form.page';
@@ -31,6 +34,10 @@ describe('FlightFormPage', () => {
   async function openForm(account: GuestAccount = GUEST): Promise<void> {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { user: signal(account) } },
         { provide: ActivatedRoute, useValue: { snapshot: { data: { account } } } },
         { provide: ErrorStateMatcher, useClass: AfterEditErrorStateMatcher },
       ],

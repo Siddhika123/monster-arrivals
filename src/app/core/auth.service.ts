@@ -13,6 +13,19 @@ import { FIREBASE_AUTH } from './firebase-auth';
 import { GuestStorage } from './guest-storage.service';
 import { NextKey } from './next-route';
 
+/**
+ * Firebase errors that mean the session can't be renewed, so the guest has to
+ * sign in again. Firebase signs the browser out by itself only for the first
+ * two.
+ */
+const SESSION_ENDED_CODES = new Set([
+  'auth/user-token-expired',
+  'auth/user-disabled',
+  'auth/user-not-found',
+  'auth/invalid-user-token',
+  'auth/invalid-refresh-token',
+]);
+
 /** The parts of a Firebase user the screens need. */
 export interface GuestAccount {
   uid: string;
@@ -87,16 +100,27 @@ export class AuthService {
 
   /**
    * Asks Firebase whether the session is still valid, just before submitting.
-   * Returns false when nobody is signed in. A Firebase error (an expired
-   * session or no network) is thrown for the caller to tell apart.
+   * Returns false when it isn't: nobody is signed in, or Firebase can't renew
+   * the session. Then this browser is signed out as well, keeping the draft,
+   * so the sign-in screen opens instead of sending the guest back to the form.
+   * Any other error, such as no network, is thrown.
    */
   async recheckSession(): Promise<boolean> {
     const user = this.auth.currentUser;
     if (!user) {
       return false;
     }
-    await user.getIdToken(true);
-    return true;
+    try {
+      await user.getIdToken(true);
+      return true;
+    } catch (error) {
+      const code = (error as { code?: unknown } | null)?.code;
+      if (typeof code !== 'string' || !SESSION_ENDED_CODES.has(code)) {
+        throw error;
+      }
+      await signOut(this.auth);
+      return false;
+    }
   }
 }
 

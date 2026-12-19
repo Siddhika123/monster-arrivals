@@ -21,19 +21,24 @@ import { GuestStorage } from '../core/guest-storage.service';
 import { isNextKey, NextKey, resolveNextRoute } from '../core/next-route';
 import { SignInMessage, signInMessage } from './auth-messages';
 import { EmailModel, emailSchema, firstErrorMessage } from './email-field';
+import { AppIcon } from '../shell/icon';
 import { SignInNotice } from './sign-in-notice';
 
 /** The free plan sends 5 sign-in emails a day, so resending waits a minute. */
 const RESEND_WAIT_MS = 60_000;
 
-/** Navigation state that opens this screen on "Check your email". */
+/** Navigation state this screen understands. */
 export interface SignInScreenState {
+  /** Opens the screen on "Check your email" for this address. */
   sentTo?: string;
+  /** The session ended as the guest sent the form, so nothing was sent. */
+  sessionEnded?: boolean;
 }
 
 @Component({
   selector: 'app-sign-in-page',
   imports: [
+    AppIcon,
     FormRoot,
     FormField,
     MatButton,
@@ -65,6 +70,7 @@ export class SignInPage {
   protected readonly resendBusy = signal(false);
   protected readonly googleMessage = signal<SignInMessage | null>(null);
   protected readonly emailMessage = signal<SignInMessage | null>(null);
+  protected readonly sessionEnded: boolean;
 
   protected readonly emailForm = form(signal<EmailModel>({ email: '' }), emailSchema, {
     submission: {
@@ -96,9 +102,11 @@ export class SignInPage {
     const key = inject(ActivatedRoute).snapshot.queryParamMap.get('next');
     this.next = isNextKey(key) ? key : 'flight';
 
-    // The finish screen sends here after mailing a fresh link.
+    // The finish screen sends here after mailing a fresh link, and the flight
+    // form when the session ended as the guest sent it.
     const state = (this.router.currentNavigation()?.extras.state ??
       inject(Location).getState()) as SignInScreenState | null;
+    this.sessionEnded = state?.sessionEnded === true;
     if (state?.sentTo) {
       this.showSent(state.sentTo, false);
     }

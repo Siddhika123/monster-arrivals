@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ErrorStateMatcher } from '@angular/material/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 import { AuthService } from '../core/auth.service';
@@ -87,6 +87,23 @@ describe('SignInPage', () => {
     }
     return match;
   }
+
+  it("explains that nothing was sent when the session ended as the form was sent", async () => {
+    await harness.navigateByUrl('/flight');
+
+    await TestBed.inject(Router).navigateByUrl('/sign-in?next=flight', {
+      state: { sessionEnded: true },
+    });
+    await harness.fixture.whenStable();
+
+    expect(page().textContent?.replace(/\s+/g, ' ')).toContain(
+      "You were signed out, so your details weren't sent. Sign in with the same account to pick up where you left off.",
+    );
+  });
+
+  it('shows no signed-out notice on an ordinary visit', () => {
+    expect(page().textContent).not.toContain('You were signed out');
+  });
 
   async function typeEmail(value: string): Promise<void> {
     const input = page().querySelector<HTMLInputElement>('input[type="email"]')!;

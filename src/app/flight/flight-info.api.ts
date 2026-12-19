@@ -5,8 +5,8 @@ import { firstValueFrom, timeout, TimeoutError } from 'rxjs';
 
 export const FLIGHT_INFO_URL = 'https://us-central1-crm-sdk.cloudfunctions.net/flightInfoChallenge';
 
-/** How long to wait for the endpoint before telling the guest it timed out. */
-const REPLY_TIMEOUT_MS = 15_000;
+/** How long a submit may take before the guest is told it timed out. */
+export const REPLY_TIMEOUT_MS = 15_000;
 
 /**
  * Headers the challenge endpoint requires, sent exactly as given.
@@ -91,7 +91,11 @@ export class FlightInfoApi {
   private readonly http = inject(HttpClient);
   private readonly navigator = inject(DOCUMENT).defaultView?.navigator;
 
-  async send(payload: FlightInfoPayload): Promise<FlightInfoOutcome> {
+  /** `timeoutMs` is what is left of the submit's time limit. */
+  async send(
+    payload: FlightInfoPayload,
+    timeoutMs = REPLY_TIMEOUT_MS,
+  ): Promise<FlightInfoOutcome> {
     if (!this.isOnline()) {
       return { kind: 'offline', requestLeft: false };
     }
@@ -101,7 +105,7 @@ export class FlightInfoApi {
       const body = await firstValueFrom(
         this.http
           .post(FLIGHT_INFO_URL, payload, { headers: CHALLENGE_HEADERS, responseType: 'text' })
-          .pipe(timeout(REPLY_TIMEOUT_MS)),
+          .pipe(timeout(timeoutMs)),
       );
       return readReply(body);
     } catch (error) {

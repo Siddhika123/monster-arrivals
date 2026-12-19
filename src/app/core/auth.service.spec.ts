@@ -135,4 +135,47 @@ describe('AuthService', () => {
   it('reports no session when nobody is signed in', async () => {
     expect(await auth.recheckSession()).toBe(false);
   });
+
+  it('confirms a session Firebase can still renew', async () => {
+    firebase.emit(fakeUser('user-a'));
+
+    expect(await auth.recheckSession()).toBe(true);
+  });
+
+  it.each([
+    'auth/user-token-expired',
+    'auth/user-disabled',
+    'auth/user-not-found',
+    'auth/invalid-user-token',
+    'auth/invalid-refresh-token',
+  ])(
+    'signs this browser out, keeping the draft, when renewing the session fails with %s',
+    async (code) => {
+      const user = fakeUser('user-a');
+      user.getIdToken = () => Promise.reject(failure(code));
+      firebase.emit(user);
+      saveDraftNow('user-a');
+
+      expect(await auth.recheckSession()).toBe(false);
+
+      expect(auth.user()).toBeNull();
+      firebase.emit(fakeUser('user-a'));
+      expect(storage.loadDraft('user-a')).toEqual(DRAFT);
+    },
+  );
+
+  it('passes on a network failure and stays signed in', async () => {
+    const user = fakeUser('user-a');
+    user.getIdToken = () => Promise.reject(failure('auth/network-request-failed'));
+    firebase.emit(user);
+
+    await expect(auth.recheckSession()).rejects.toMatchObject({
+      code: 'auth/network-request-failed',
+    });
+    expect(auth.user()?.uid).toBe('user-a');
+  });
 });
+
+function failure(code: string): Error & { code: string } {
+  return Object.assign(new Error(code), { code });
+}

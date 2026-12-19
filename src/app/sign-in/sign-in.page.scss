@@ -6,6 +6,18 @@
   margin-top: var(--space-sm);
 }
 
+.session-ended {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  color: var(--color-warning);
+}
+
+.session-ended app-icon {
+  margin-top: -1px;
+}
+
 .detail {
   color: var(--color-text-muted);
   font-size: 0.875rem;

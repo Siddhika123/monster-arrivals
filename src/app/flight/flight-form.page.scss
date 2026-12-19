@@ -50,9 +50,52 @@ mat-form-field {
   color: var(--color-text-muted);
 }
 
+.outcome {
+  margin-top: var(--space-sm);
+  padding: var(--space-md);
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius-card);
+}
+
+.outcome:focus-visible {
+  outline-offset: var(--focus-ring-offset);
+}
+
+.outcome-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-error);
+}
+
+.outcome-title + p {
+  margin-top: var(--space-sm);
+}
+
+.send {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.outcome + .send {
+  margin-top: 0;
+}
+
 .submit {
   width: 100%;
-  margin-top: var(--space-md);
+}
+
+// The working button keeps its color; it only reads as unavailable.
+.is-busy {
+  cursor: progress;
+}
+
+.send-note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
 @media (min-width: 600px) {
