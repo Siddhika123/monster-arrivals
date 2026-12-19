@@ -3,6 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideLocationMocks } from '@angular/common/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 import { FakeFirebaseAuth, fakeUser } from '../../testing/fake-firebase-auth';
 import { App } from '../app';
 import { routes } from '../app.routes';
@@ -46,6 +47,7 @@ describe('Done screen', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     localStorage.clear();
     sessionStorage.clear();
   });
@@ -114,6 +116,17 @@ describe('Done screen', () => {
 
     expect(page.querySelector('main h1')).not.toBeNull();
     expect(page.querySelectorAll('main button, main a, main form')).toHaveLength(0);
+  });
+
+  it('still confirms what was sent when the browser blocks storage', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    storage.saveDoneSummary('user-a', SENT);
+    await open('/done');
+
+    expect(router.url).toBe('/done');
+    expect(sentRows()[0]).toEqual(['Airline', 'JetBlue']);
   });
 
   it('opens the form when this tab has sent nothing', async () => {

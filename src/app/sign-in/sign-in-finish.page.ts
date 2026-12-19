@@ -4,6 +4,7 @@ import { MatButton } from '@angular/material/button';
 import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { errorCode } from '../core/error-code';
 import { revealAllErrors } from '../core/error-timing';
 import { GuestStorage } from '../core/guest-storage.service';
 import { NextKey, resolveNextRoute, toNextKey } from '../core/next-route';
@@ -77,20 +78,27 @@ export class SignInFinishPage {
     }
     const savedEmail = this.storage.loadSignInEmail();
     if (savedEmail) {
-      this.emailForm.email().value.set(savedEmail);
-      await this.signIn(savedEmail);
+      await this.signIn(savedEmail, true);
     } else {
       this.step.set('confirm');
     }
   }
 
-  private async signIn(address: string): Promise<void> {
+  /** `saved` is true for the address this browser kept when a link was requested here. */
+  private async signIn(address: string, saved = false): Promise<void> {
     this.message.set(null);
     try {
       await this.auth.finishSignInLink(address, this.link);
       this.storage.clearSignInEmail();
       await this.openNextScreen();
     } catch (error) {
+      if (saved && errorCode(error) === 'auth/invalid-email') {
+        // Someone else asked for a link in this browser. Their address stays
+        // hidden from whoever opened this one, and is forgotten.
+        this.storage.clearSignInEmail();
+      } else if (saved) {
+        this.emailForm.email().value.set(address);
+      }
       const message = signInMessage(error, 'finish-link');
       this.message.set(message);
       this.step.set(message?.nextStep === 'send-new-link' ? 'failed' : 'confirm');

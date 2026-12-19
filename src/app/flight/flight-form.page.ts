@@ -5,6 +5,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   DOCUMENT,
   effect,
   ElementRef,
@@ -31,7 +32,7 @@ import { MatTimepicker, MatTimepickerInput, MatTimepickerToggle } from '@angular
 import { ActivatedRoute, Router } from '@angular/router';
 import { format, isValid } from 'date-fns';
 import { fromEvent, map, merge } from 'rxjs';
-import type { GuestAccount } from '../core/auth.service';
+import { AuthService, type GuestAccount } from '../core/auth.service';
 import { revealAllErrors } from '../core/error-timing';
 import { GuestStorage } from '../core/guest-storage.service';
 import { leaveWhenSignedOut } from '../core/leave-when-signed-out';
@@ -111,6 +112,7 @@ const INPUT_IDS: Record<keyof FlightFormModel, string> = {
 })
 export class FlightFormPage {
   private readonly storage = inject(GuestStorage);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly submission = inject(FlightSubmission);
   private readonly announcer = inject(LiveAnnouncer);
@@ -119,6 +121,7 @@ export class FlightFormPage {
   private readonly account = inject(ActivatedRoute).snapshot.data['account'] as GuestAccount | null;
   private readonly summary = viewChild(ErrorSummary);
   private readonly outcomePanel = viewChild<ElementRef<HTMLElement>>('outcomePanel');
+  private destroyed = false;
 
   private readonly restoredDraft = this.account
     ? fromFlightDraft(this.storage.loadDraft(this.account.uid))
@@ -252,6 +255,7 @@ export class FlightFormPage {
     // A submit that finds the session gone moves to sign-in itself, with a
     // notice, so it is left to finish.
     leaveWhenSignedOut(this.account?.uid, () => this.submitting());
+    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
 
     const window = this.window;
     if (window) {
@@ -281,10 +285,18 @@ export class FlightFormPage {
       STILL_SENDING_AFTER_MS,
     );
     const outcome = await this.submission.submit(payload).finally(() => clearTimeout(stillSending));
+    // The guest signed out on this screen while it was sending, so it is gone.
+    if (this.destroyed) {
+      return;
+    }
 
     switch (outcome.kind) {
       case 'success':
-        await this.finish(payload);
+        // After a sign-out in another tab nothing is kept for the guest, and
+        // the screen moves to sign-in once the send is over.
+        if (this.auth.user()?.uid === this.account?.uid) {
+          await this.finish(payload);
+        }
         return;
       case 'sessionEnded':
         // Autosave already holds the draft, and it comes back when the guest

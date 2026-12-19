@@ -28,7 +28,9 @@ interface SignInEmailRecord {
  *
  * - The form draft lives in `localStorage` for 24 hours, tagged with the
  *   user it belongs to. It must survive the new tab an email link opens.
- * - The done summary lives in `sessionStorage`, so it belongs to one tab.
+ * - The done summary lives in `sessionStorage`, so it belongs to one tab. A
+ *   copy is also kept in memory, so the done screen still works when the
+ *   browser blocks storage.
  * - The email typed on the sign-in screen is kept for 24 hours, so the link
  *   can finish sign-in without asking for it again.
  *
@@ -40,6 +42,7 @@ interface SignInEmailRecord {
 export class GuestStorage {
   private readonly window = inject(DOCUMENT).defaultView;
   private activeUid: string | null = null;
+  private doneSummaryInMemory: UserRecord | null = null;
   private pendingDraftWrite: ReturnType<typeof setTimeout> | undefined;
 
   /**
@@ -49,7 +52,7 @@ export class GuestStorage {
   setActiveUser(uid: string | null): void {
     this.activeUid = uid;
     if (uid === null) {
-      this.remove(this.session(), DONE_SUMMARY_KEY);
+      this.forgetDoneSummary();
     }
   }
 
@@ -86,13 +89,15 @@ export class GuestStorage {
 
   saveDoneSummary(uid: string, summary: unknown): void {
     const record: UserRecord = { uid, value: summary };
+    this.doneSummaryInMemory = record;
     this.write(this.session(), DONE_SUMMARY_KEY, record);
   }
 
   /** The summary this tab saved for this user, or null. Callers must check its shape. */
   loadDoneSummary(uid: string): unknown {
-    const record = this.read(this.session(), DONE_SUMMARY_KEY);
-    return isUserRecord(record) && record.uid === uid ? record.value : null;
+    const stored = this.read(this.session(), DONE_SUMMARY_KEY);
+    const record = isUserRecord(stored) ? stored : this.doneSummaryInMemory;
+    return record?.uid === uid ? record.value : null;
   }
 
   saveSignInEmail(email: string): void {
@@ -118,6 +123,11 @@ export class GuestStorage {
     this.cancelPendingDraftWrite();
     this.remove(this.local(), DRAFT_KEY);
     this.remove(this.local(), SIGN_IN_EMAIL_KEY);
+    this.forgetDoneSummary();
+  }
+
+  private forgetDoneSummary(): void {
+    this.doneSummaryInMemory = null;
     this.remove(this.session(), DONE_SUMMARY_KEY);
   }
 

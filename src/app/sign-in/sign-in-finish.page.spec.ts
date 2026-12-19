@@ -166,6 +166,20 @@ describe('SignInFinishPage', () => {
     expect(router.url).toBe('/sign-in?next=done');
   });
 
+  it('forgets an email saved for another link, and leaves the field empty, when it does not match', async () => {
+    storage.saveSignInEmail('earlier.guest@example.com');
+    auth.finishResult = () => Promise.reject(failure('auth/invalid-email'));
+
+    const harness = await openLink('flight');
+
+    expect(text(harness)).toContain("That email doesn't match this link.");
+    expect(text(harness)).not.toContain('earlier.guest@example.com');
+    expect(
+      (harness.routeNativeElement as HTMLElement).querySelector<HTMLInputElement>('input')?.value,
+    ).toBe('');
+    expect(storage.loadSignInEmail()).toBeNull();
+  });
+
   it('says so when the confirmed email does not match the link', async () => {
     auth.finishResult = () => Promise.reject(failure('auth/invalid-email'));
     const harness = await openLink('flight');

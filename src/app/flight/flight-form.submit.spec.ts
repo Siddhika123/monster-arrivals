@@ -320,6 +320,59 @@ describe('FlightFormPage submit', () => {
     expect(Object.keys(localStorage)).toEqual([]);
   });
 
+  it('keeps nothing and stays on sign-in when the guest signs out here while sending', async () => {
+    await fillValidForm();
+    await submit();
+    const request = await sentRequest();
+
+    // What the header's Sign out does.
+    storage.setActiveUser(null);
+    storage.clearAll();
+    auth.user.set(null);
+    await TestBed.inject(Router).navigateByUrl('/sign-in');
+    request.flush('true');
+    await settle();
+
+    expect(TestBed.inject(Router).url).toBe('/sign-in');
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('shows the plain sign-in screen when the guest signs out here during the session check', async () => {
+    let finishCheck!: (signedIn: boolean) => void;
+    auth.recheckSession.mockImplementation(
+      () => new Promise<boolean>((resolve) => (finishCheck = resolve)),
+    );
+    await fillValidForm();
+    await submit();
+
+    // What the header's Sign out does.
+    storage.setActiveUser(null);
+    storage.clearAll();
+    auth.user.set(null);
+    await TestBed.inject(Router).navigateByUrl('/sign-in');
+    finishCheck(false);
+    await settle();
+
+    expect(TestBed.inject(Router).url).toBe('/sign-in');
+    http.expectNone(FLIGHT_INFO_URL);
+  });
+
+  it('keeps nothing and moves to sign-in when another tab signs out while sending', async () => {
+    await fillValidForm();
+    await submit();
+    const request = await sentRequest();
+
+    localStorage.clear();
+    storage.setActiveUser(null);
+    auth.user.set(null);
+    await settle();
+    request.flush('true');
+    await settle();
+
+    expect(TestBed.inject(Router).url).toBe('/sign-in');
+    expect(sessionStorage.length).toBe(0);
+  });
+
   it('saves what was sent, clears the draft and replaces the form in history with done', async () => {
     await fillValidForm();
     await submit();

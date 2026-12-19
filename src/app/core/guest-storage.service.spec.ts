@@ -19,7 +19,15 @@ describe('GuestStorage', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
+
+  /** Makes every storage write fail, as in some private-browsing modes. */
+  function blockStorage(): void {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+  }
 
   /** Saves a draft as the signed-in user and lets the debounced write run. */
   function saveDraftNow(uid: string, draft: unknown): void {
@@ -110,6 +118,29 @@ describe('GuestStorage', () => {
 
       expect(storage.loadDoneSummary('user-a')).toBeNull();
     });
+
+    it('still returns the summary when the browser blocks storage', () => {
+      blockStorage();
+      storage.setActiveUser('user-a');
+      storage.saveDoneSummary('user-a', SUMMARY);
+
+      expect(storage.loadDoneSummary('user-a')).toEqual(SUMMARY);
+      expect(storage.loadDoneSummary('user-b')).toBeNull();
+    });
+
+    it('forgets a summary the blocked browser could not store once the user is signed out', () => {
+      blockStorage();
+      storage.setActiveUser('user-a');
+      storage.saveDoneSummary('user-a', SUMMARY);
+      storage.setActiveUser(null);
+
+      expect(storage.loadDoneSummary('user-a')).toBeNull();
+
+      storage.saveDoneSummary('user-a', SUMMARY);
+      storage.clearAll();
+
+      expect(storage.loadDoneSummary('user-a')).toBeNull();
+    });
   });
 
   describe('sign-in email', () => {
@@ -147,9 +178,7 @@ describe('GuestStorage', () => {
   });
 
   it('keeps working when the browser blocks storage', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('Blocked', 'SecurityError');
-    });
+    blockStorage();
     storage.setActiveUser('user-a');
 
     expect(() => saveDraftNow('user-a', DRAFT)).not.toThrow();
