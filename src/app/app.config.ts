@@ -1,3 +1,4 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -6,6 +7,7 @@ import {
 } from '@angular/core';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { provideRouter, TitleStrategy } from '@angular/router';
+import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { AfterEditErrorStateMatcher } from './core/error-timing';
 import { FIREBASE_AUTH } from './core/firebase-auth';
@@ -16,6 +18,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
+    provideHttpClient(withInterceptors(environment.httpInterceptors)),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     provideFocusOnNavigation(),
     // Every form shows errors on the same schedule: after editing, or on submit.

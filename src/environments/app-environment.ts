@@ -1,3 +1,4 @@
+import type { HttpInterceptorFn } from '@angular/common/http';
 import type { FirebaseOptions } from 'firebase/app';
 
 /** Settings that differ between `ng serve` and the deployed app. */
@@ -6,6 +7,8 @@ export interface AppEnvironment {
   firebase: FirebaseOptions;
   /** Address of the local Firebase Auth Emulator, or null to use the real Firebase Auth. */
   authEmulatorUrl: string | null;
+  /** Extra HTTP interceptors. Development uses one to fake the flight endpoint. */
+  httpInterceptors: HttpInterceptorFn[];
 }
 
 /**
