@@ -34,6 +34,11 @@ export const EMPTY_FLIGHT_FORM: FlightFormModel = {
 export const MIN_GUESTS = 1;
 export const MAX_GUESTS = 10;
 export const MAX_COMMENT_LENGTH = 500;
+const MAX_AIRLINE_LENGTH = 60;
+
+// The form's own date checks and the date picker's report the same problems.
+const PAST_DATE_MESSAGE = "Arrival date can't be in the past.";
+const FAR_DATE_MESSAGE = 'Choose a date within the next year.';
 
 /**
  * A 2-character IATA code (letters or digits, but not two digits) or a
@@ -80,10 +85,10 @@ export const flightFormSchema = schema<FlightFormModel>((path) => {
     if (length === 1) {
       return { kind: 'airlineTooShort', message: "Enter the airline's full name, like JetBlue." };
     }
-    if (length > 60) {
+    if (length > MAX_AIRLINE_LENGTH) {
       return {
         kind: 'airlineTooLong',
-        message: 'Shorten the airline name to 60 characters or fewer.',
+        message: `Shorten the airline name to ${MAX_AIRLINE_LENGTH} characters or fewer.`,
       };
     }
     return undefined;
@@ -103,12 +108,8 @@ export const flightFormSchema = schema<FlightFormModel>((path) => {
 
   // The date picker receives these limits too, so it greys out other days.
   required(path.arrivalDate, { message: 'Enter your arrival date.' });
-  minDate(path.arrivalDate, () => earliestArrivalDate(), {
-    message: "Arrival date can't be in the past.",
-  });
-  maxDate(path.arrivalDate, () => latestArrivalDate(), {
-    message: 'Choose a date within the next year.',
-  });
+  minDate(path.arrivalDate, () => earliestArrivalDate(), { message: PAST_DATE_MESSAGE });
+  maxDate(path.arrivalDate, () => latestArrivalDate(), { message: FAR_DATE_MESSAGE });
 
   required(path.arrivalTime, { message: 'Enter your arrival time.' });
 
@@ -127,7 +128,7 @@ export const flightFormSchema = schema<FlightFormModel>((path) => {
     if (count > MAX_GUESTS) {
       return {
         kind: 'guestsTooMany',
-        message: 'Enter 10 at most, and mention the other guests in comments.',
+        message: `Enter ${MAX_GUESTS} at most, and mention the other guests in comments.`,
       };
     }
     return undefined;
@@ -143,7 +144,7 @@ export const flightFormSchema = schema<FlightFormModel>((path) => {
     const amount = over === 1 ? '1 character' : `${over} characters`;
     return {
       kind: 'commentsTooLong',
-      message: `Shorten your comments by ${amount}. The limit is 500.`,
+      message: `Shorten your comments by ${amount}. The limit is ${MAX_COMMENT_LENGTH}.`,
     };
   });
 });
@@ -162,8 +163,8 @@ function requiredText(path: SchemaPath<string>, message: string): void {
  */
 const PICKER_MESSAGES: Record<string, string> = {
   matDatepickerParse: 'Enter a date like 12/25/2026.',
-  matDatepickerMin: "Arrival date can't be in the past.",
-  matDatepickerMax: 'Choose a date within the next year.',
+  matDatepickerMin: PAST_DATE_MESSAGE,
+  matDatepickerMax: FAR_DATE_MESSAGE,
   matTimepickerParse: 'Enter a time like 14:30 or 2:30 PM.',
 };
 

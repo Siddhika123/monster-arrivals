@@ -10,13 +10,18 @@ const NEXT_ROUTES = {
 
 export type NextKey = keyof typeof NEXT_ROUTES;
 
-const DEFAULT_ROUTE = NEXT_ROUTES.flight;
+const DEFAULT_KEY: NextKey = 'flight';
 
 export function isNextKey(value: unknown): value is NextKey {
   return typeof value === 'string' && Object.hasOwn(NEXT_ROUTES, value);
 }
 
+/** The `next` key from the address bar. Anything unknown means the flight form. */
+export function toNextKey(value: string | null | undefined): NextKey {
+  return isNextKey(value) ? value : DEFAULT_KEY;
+}
+
 /** The app path for a `next` key. Anything unknown goes to the flight form. */
 export function resolveNextRoute(key: string | null | undefined): string {
-  return isNextKey(key) ? NEXT_ROUTES[key] : DEFAULT_ROUTE;
+  return NEXT_ROUTES[toNextKey(key)];
 }

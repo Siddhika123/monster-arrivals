@@ -18,7 +18,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { revealAllErrors } from '../core/error-timing';
 import { GuestStorage } from '../core/guest-storage.service';
-import { isNextKey, NextKey, resolveNextRoute } from '../core/next-route';
+import { NextKey, resolveNextRoute, toNextKey } from '../core/next-route';
 import { SignInMessage, signInMessage } from './auth-messages';
 import { EmailModel, emailSchema, firstErrorMessage } from './email-field';
 import { AppIcon } from '../shell/icon';
@@ -100,7 +100,7 @@ export class SignInPage {
 
   constructor() {
     const key = inject(ActivatedRoute).snapshot.queryParamMap.get('next');
-    this.next = isNextKey(key) ? key : 'flight';
+    this.next = toNextKey(key);
 
     // The finish screen sends here after mailing a fresh link, and the flight
     // form when the session ended as the guest sent it.

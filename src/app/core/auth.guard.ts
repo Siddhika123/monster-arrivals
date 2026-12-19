@@ -3,11 +3,6 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { isNextKey, resolveNextRoute } from './next-route';
 
-/**
- * Opens a screen only for a signed-in guest. It waits for Firebase to restore
- * the session first, so a reload never flashes the sign-in screen. A
- * signed-out guest goes to sign-in, which brings them back here afterwards.
- */
 /** A guest who is already signed in skips the sign-in screen. */
 export const skipSignInGuard: CanActivateFn = async (route) => {
   const router = inject(Router);
@@ -17,6 +12,11 @@ export const skipSignInGuard: CanActivateFn = async (route) => {
   return true;
 };
 
+/**
+ * Opens a screen only for a signed-in guest. It waits for Firebase to restore
+ * the session first, so a reload never flashes the sign-in screen. A
+ * signed-out guest goes to sign-in, which brings them back here afterwards.
+ */
 export const authGuard: CanActivateFn = async (route) => {
   const router = inject(Router);
   if (await inject(AuthService).whenReady()) {

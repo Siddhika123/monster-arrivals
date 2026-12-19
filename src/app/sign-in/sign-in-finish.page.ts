@@ -6,7 +6,7 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { revealAllErrors } from '../core/error-timing';
 import { GuestStorage } from '../core/guest-storage.service';
-import { isNextKey, NextKey, resolveNextRoute } from '../core/next-route';
+import { NextKey, resolveNextRoute, toNextKey } from '../core/next-route';
 import { SignInMessage, signInMessage } from './auth-messages';
 import { EmailModel, emailSchema, firstErrorMessage } from './email-field';
 import { SignInScreenState } from './sign-in.page';
@@ -57,7 +57,7 @@ export class SignInFinishPage {
   constructor() {
     const route = inject(ActivatedRoute).snapshot;
     const key = route.queryParamMap.get('next');
-    this.next = isNextKey(key) ? key : 'flight';
+    this.next = toNextKey(key);
     this.link = signInLinkFrom(inject(DOCUMENT).location.origin, route.queryParams);
     void this.start();
   }

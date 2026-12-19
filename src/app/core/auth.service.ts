@@ -9,6 +9,7 @@ import {
   signOut,
   User,
 } from 'firebase/auth';
+import { errorCode } from './error-code';
 import { FIREBASE_AUTH } from './firebase-auth';
 import { GuestStorage } from './guest-storage.service';
 import { NextKey } from './next-route';
@@ -114,8 +115,8 @@ export class AuthService {
       await user.getIdToken(true);
       return true;
     } catch (error) {
-      const code = (error as { code?: unknown } | null)?.code;
-      if (typeof code !== 'string' || !SESSION_ENDED_CODES.has(code)) {
+      const code = errorCode(error);
+      if (code === undefined || !SESSION_ENDED_CODES.has(code)) {
         throw error;
       }
       await signOut(this.auth);

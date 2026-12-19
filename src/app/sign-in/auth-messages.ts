@@ -1,3 +1,5 @@
+import { errorCode } from '../core/error-code';
+
 /** Which sign-in step failed. Some errors mean different things per step. */
 export type SignInAttempt = 'google' | 'send-link' | 'finish-link';
 
@@ -82,11 +84,6 @@ export function signInMessage(error: unknown, attempt: SignInAttempt): SignInMes
         ? problem("Sign-in didn't work. Send yourself a new link and try again.", 'send-new-link')
         : problem("Sign-in didn't work. Try again, or use the other option.", 'retry');
   }
-}
-
-function errorCode(error: unknown): string | undefined {
-  const code = (error as { code?: unknown } | null)?.code;
-  return typeof code === 'string' ? code : undefined;
 }
 
 function hint(text: string, nextStep: SignInNextStep): SignInMessage {

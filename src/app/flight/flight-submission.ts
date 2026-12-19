@@ -1,6 +1,7 @@
 import { DOCUMENT, inject, Service } from '@angular/core';
 import { firstValueFrom, from, timeout, TimeoutError } from 'rxjs';
 import { AuthService } from '../core/auth.service';
+import { errorCode } from '../core/error-code';
 import {
   FlightInfoApi,
   FlightInfoOutcome,
@@ -56,9 +57,4 @@ export class FlightSubmission {
   private isOffline(): boolean {
     return this.navigator?.onLine === false;
   }
-}
-
-function errorCode(error: unknown): string | undefined {
-  const code = (error as { code?: unknown } | null)?.code;
-  return typeof code === 'string' ? code : undefined;
 }

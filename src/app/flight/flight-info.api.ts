@@ -66,11 +66,7 @@ export function normalizeFlightNumber(text: string): string {
   return text.replace(/[\s-]/g, '').toUpperCase();
 }
 
-/**
- * The request body for the guest's details. Blank comments are left out: one
- * live request on 2026-12-19 confirmed the endpoint still returns `true`
- * without them.
- */
+/** The request body for the guest's details. Blank comments are left out. */
 export function buildFlightInfoPayload(details: FlightDetails): FlightInfoPayload {
   const comments = details.comments.trim();
   return {

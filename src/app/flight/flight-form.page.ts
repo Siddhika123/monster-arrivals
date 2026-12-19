@@ -63,7 +63,7 @@ import { FlightSubmission } from './flight-submission';
 import { FailedOutcome, outcomeMessage } from './submit-outcome';
 
 /** The comments counter appears once the guest has used three quarters of the limit. */
-const COMMENT_COUNTER_FROM = 375;
+const COMMENT_COUNTER_FROM = MAX_COMMENT_LENGTH * 0.75;
 
 /** After this long without a reply, screen readers hear that sending goes on. */
 const STILL_SENDING_AFTER_MS = 5_000;

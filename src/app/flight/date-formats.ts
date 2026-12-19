@@ -50,26 +50,40 @@ export function provideFlightDates(): Provider[] {
   ];
 }
 
+// Only the time of day is used, so any day works. 1 January has no clock
+// change, so every time exists on it.
+const TIME_LIST_DAY = new Date(2000, 0, 1);
+
+/** Every 15 minutes of the day. Built once, so typing a time doesn't rebuild the list. */
+const STEP_TIME_OPTIONS = Array.from({ length: (24 * 60) / TIME_STEP_MINUTES }, (_, index) =>
+  timeOption(index * TIME_STEP_MINUTES),
+);
+
 /**
  * The arrival time list: every 15 minutes, plus the time in the field when it
  * falls between two of them. Material opens the list on the field's time only
  * when the list contains it, so without this a typed 14:47 opens it at 00:00.
  */
 export function arrivalTimeOptions(current: Date | null): MatTimepickerOption<Date>[] {
-  const minutesOfDay = new Set<number>();
-  for (let minute = 0; minute < 24 * 60; minute += TIME_STEP_MINUTES) {
-    minutesOfDay.add(minute);
+  if (!current || !isValid(current)) {
+    return STEP_TIME_OPTIONS;
   }
-  if (current && isValid(current)) {
-    minutesOfDay.add(getHours(current) * 60 + getMinutes(current));
+  const minuteOfDay = getHours(current) * 60 + getMinutes(current);
+  if (minuteOfDay % TIME_STEP_MINUTES === 0) {
+    return STEP_TIME_OPTIONS;
   }
-  // Only the time of day is used, so any day works. 1 January has no clock
-  // change, so every time exists on it.
-  const day = new Date(2000, 0, 1);
-  return [...minutesOfDay]
-    .sort((a, b) => a - b)
-    .map((minute) => {
-      const value = set(day, { hours: Math.floor(minute / 60), minutes: minute % 60 });
-      return { value, label: format(value, TIME_FORMAT) };
-    });
+  const nextStep = Math.ceil(minuteOfDay / TIME_STEP_MINUTES);
+  return [
+    ...STEP_TIME_OPTIONS.slice(0, nextStep),
+    timeOption(minuteOfDay),
+    ...STEP_TIME_OPTIONS.slice(nextStep),
+  ];
+}
+
+function timeOption(minuteOfDay: number): MatTimepickerOption<Date> {
+  const value = set(TIME_LIST_DAY, {
+    hours: Math.floor(minuteOfDay / 60),
+    minutes: minuteOfDay % 60,
+  });
+  return { value, label: format(value, TIME_FORMAT) };
 }
