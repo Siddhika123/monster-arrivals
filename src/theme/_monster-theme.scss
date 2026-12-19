@@ -93,6 +93,15 @@ $_button-label: (
     subscript-text-tracking: 0,
   ));
 
+  // Material's desktop calendar has no shadow because it expects a tinted
+  // surface. Ours is white, so without one it blends into the white card.
+  // It gets the same shadow and corners as the airline and time lists.
+  @include mat.datepicker-overrides((
+    calendar-container-elevation-shadow: var(--mat-sys-level2),
+    calendar-container-shape: var(--radius-card),
+    calendar-container-touch-shape: var(--radius-card),
+  ));
+
   // Keyboard focus on Material components uses the brand focus ring.
   @include mat.strong-focus-indicators((
     border-color: var(--color-focus-ring),

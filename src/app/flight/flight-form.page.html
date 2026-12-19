@@ -1,0 +1,148 @@
+<h1>Flight details</h1>
+<p class="lead">Share your flight details so the resort can plan your airport pickup.</p>
+
+@if (draftRestored) {
+  <p class="restored">
+    Welcome back. We kept what you entered. Check your details before you send them.
+  </p>
+}
+
+@if (summaryEntries().length > 0) {
+  <app-error-summary class="summary" [entries]="summaryEntries()" />
+}
+
+<form class="flight-form" [formRoot]="flightForm">
+  <h2>Your flight</h2>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+    <mat-label>Airline</mat-label>
+    <input
+      id="airline"
+      matInput
+      autocomplete="off"
+      autocapitalize="words"
+      [matAutocomplete]="airlineList"
+      [formField]="flightForm.airline"
+    />
+    <mat-autocomplete #airlineList (optionSelected)="airlinePicked($event.option.value)">
+      @for (airline of airlineMatches(); track airline.code) {
+        <mat-option [value]="airline.name">
+          <span class="airline-option">
+            <span>{{ airline.name }}</span>
+            <span class="airline-code">{{ airline.code }}</span>
+          </span>
+        </mat-option>
+      }
+    </mat-autocomplete>
+    <mat-hint>Type the name or code. Not listed? Type the full name.</mat-hint>
+    <mat-error>{{ errors.airline() }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+    <mat-label>Flight number</mat-label>
+    <input
+      id="flight-number"
+      matInput
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+      [formField]="flightForm.flightNumber"
+    />
+    <mat-hint>On your boarding pass, like AA 1234.</mat-hint>
+    <mat-error>{{ errors.flightNumber() }}</mat-error>
+  </mat-form-field>
+
+  <h2>Your arrival</h2>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+    <mat-label>Arrival date</mat-label>
+    <input
+      id="arrival-date"
+      matInput
+      autocomplete="off"
+      [matDatepicker]="datePicker"
+      [formField]="flightForm.arrivalDate"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
+    <mat-datepicker
+      #datePicker
+      [touchUi]="isPhone()"
+      [calendarHeaderComponent]="calendarHeader"
+    />
+    <mat-hint>{{ dateHint() }}</mat-hint>
+    <mat-error>{{ errors.arrivalDate() }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+    <mat-label>Arrival time</mat-label>
+    <input
+      id="arrival-time"
+      matInput
+      autocomplete="off"
+      [matTimepicker]="timePicker"
+      [formField]="flightForm.arrivalTime"
+    />
+    <mat-timepicker-toggle matIconSuffix [for]="timePicker" />
+    <mat-timepicker #timePicker [options]="timeOptions()" />
+    <mat-hint>Local time at the arrival airport, as on your ticket.</mat-hint>
+    <mat-error>{{ errors.arrivalTime() }}</mat-error>
+  </mat-form-field>
+
+  <h2>Who's coming</h2>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+    <mat-label>Number of guests</mat-label>
+    <button
+      matIconButton
+      matIconPrefix
+      type="button"
+      aria-label="Remove a guest"
+      aria-controls="guests"
+      [disabled]="!canRemoveGuest()"
+      disabledInteractive
+      (click)="changeGuests(-1, $event)"
+    >
+      <app-icon name="remove" />
+    </button>
+    <input
+      id="guests"
+      matInput
+      inputmode="numeric"
+      autocomplete="off"
+      [formField]="flightForm.numOfGuests"
+    />
+    <button
+      matIconButton
+      matIconSuffix
+      type="button"
+      aria-label="Add a guest"
+      aria-controls="guests"
+      [disabled]="!canAddGuest()"
+      disabledInteractive
+      (click)="changeGuests(1, $event)"
+    >
+      <app-icon name="add" />
+    </button>
+    <mat-hint>Everyone who needs the ride, you included.</mat-hint>
+    <mat-error>{{ errors.numOfGuests() }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Comments (optional)</mat-label>
+    <textarea
+      id="comments"
+      matInput
+      cdkTextareaAutosize
+      cdkAutosizeMinRows="3"
+      cdkAutosizeMaxRows="8"
+      [formField]="flightForm.comments"
+    ></textarea>
+    <mat-hint>Anything the driver should know, like extra luggage.</mat-hint>
+    @if (showCommentCounter()) {
+      <mat-hint align="end">{{ commentLength() }} of {{ maxCommentLength }} characters</mat-hint>
+    }
+    <mat-error>{{ errors.comments() }}</mat-error>
+  </mat-form-field>
+
+  <button matButton="filled" type="submit" class="submit">Send flight details</button>
+</form>
