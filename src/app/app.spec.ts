@@ -50,7 +50,7 @@ describe('App', () => {
       await fixture.whenStable();
 
       const page = fixture.nativeElement as HTMLElement;
-      expect(page.querySelector('header')?.textContent).toContain('Monster Reservations Group');
+      expect(page.querySelector('header img')?.getAttribute('alt')).toBe('Monster Reservations Group');
       expect(page.querySelector('main h1')).not.toBeNull();
       expect(page.querySelector('footer')?.textContent?.trim()).toBe(HONESTY_LINE);
     });

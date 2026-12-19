@@ -84,8 +84,13 @@ $_button-label: (
     )
   ));
 
+  // Hints and errors at the brand's 14px, not Material's 12px, so they stay
+  // readable on a phone.
   @include mat.form-field-overrides((
     outlined-container-shape: var(--radius-control),
+    subscript-text-size: 0.875rem,
+    subscript-text-line-height: 1.45,
+    subscript-text-tracking: 0,
   ));
 
   // Keyboard focus on Material components uses the brand focus ring.

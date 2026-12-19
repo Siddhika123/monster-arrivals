@@ -67,7 +67,6 @@ export class AuthService {
       url: continueUrl.href,
       handleCodeInApp: true,
     });
-    this.storage.saveSignInEmail(email);
   }
 
   isSignInLink(url: string): boolean {
@@ -76,7 +75,6 @@ export class AuthService {
 
   async finishSignInLink(email: string, url: string): Promise<void> {
     await signInWithEmailLink(this.auth, email, url);
-    this.storage.clearSignInEmail();
   }
 
   /** Signs out and forgets everything the app stored for the guest. */
