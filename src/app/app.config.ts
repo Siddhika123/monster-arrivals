@@ -6,7 +6,7 @@ import {
   provideEnvironmentInitializer,
 } from '@angular/core';
 import { ErrorStateMatcher } from '@angular/material/core';
-import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideRouter, TitleStrategy, withInMemoryScrolling } from '@angular/router';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { AfterEditErrorStateMatcher } from './core/error-timing';
@@ -17,7 +17,10 @@ import { AppTitleStrategy } from './core/title-strategy';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    // Each new screen opens at the top. Otherwise the done screen would open
+    // where the guest had scrolled the form to, with the header out of view.
+    // Back still returns to where they were.
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideHttpClient(withInterceptors(environment.httpInterceptors)),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     provideFocusOnNavigation(),

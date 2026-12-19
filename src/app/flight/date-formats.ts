@@ -8,6 +8,9 @@ import { enUS } from 'date-fns/locale';
 /** Times show as 24-hour HH:mm, in the field and in the time list. */
 const TIME_FORMAT = 'HH:mm';
 
+/** A date in words, like "Friday, December 18, 2026". */
+export const DATE_IN_WORDS = 'EEEE, MMMM d, yyyy';
+
 /** Minutes between the times in the arrival time list. */
 const TIME_STEP_MINUTES = 15;
 
@@ -29,9 +32,9 @@ const FLIGHT_DATE_FORMATS: MatDateFormats = {
   display: {
     dateInput: 'MM/dd/yyyy',
     monthYearLabel: 'LLL yyyy',
-    // "Friday, December 18, 2026": it contains the "18" shown on the day's
-    // button, so voice control can find it.
-    dateA11yLabel: 'EEEE, MMMM d, yyyy',
+    // It contains the "18" shown on the day's button, so voice control can
+    // find it.
+    dateA11yLabel: DATE_IN_WORDS,
     monthYearA11yLabel: 'LLLL yyyy',
     timeInput: TIME_FORMAT,
     timeOptionLabel: TIME_FORMAT,

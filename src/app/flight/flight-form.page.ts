@@ -31,14 +31,15 @@ import { MatTimepicker, MatTimepickerInput, MatTimepickerToggle } from '@angular
 import { ActivatedRoute, Router } from '@angular/router';
 import { format, isValid } from 'date-fns';
 import { fromEvent, map, merge } from 'rxjs';
-import { AuthService, type GuestAccount } from '../core/auth.service';
+import type { GuestAccount } from '../core/auth.service';
 import { revealAllErrors } from '../core/error-timing';
 import { GuestStorage } from '../core/guest-storage.service';
+import { leaveWhenSignedOut } from '../core/leave-when-signed-out';
 import { AppIcon } from '../shell/icon';
 import type { SignInScreenState } from '../sign-in/sign-in.page';
 import { findAirlineByName, findAirlines } from './airlines';
 import { CalendarHeader } from './calendar-header';
-import { arrivalTimeOptions, provideFlightDates } from './date-formats';
+import { arrivalTimeOptions, DATE_IN_WORDS, provideFlightDates } from './date-formats';
 import { ErrorSummary, ErrorSummaryEntry } from './error-summary';
 import { fromFlightDraft, toFlightDraft } from './flight-draft';
 import {
@@ -110,7 +111,6 @@ const INPUT_IDS: Record<keyof FlightFormModel, string> = {
 })
 export class FlightFormPage {
   private readonly storage = inject(GuestStorage);
-  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly submission = inject(FlightSubmission);
   private readonly announcer = inject(LiveAnnouncer);
@@ -196,7 +196,7 @@ export class FlightFormPage {
     const field = this.flightForm.arrivalDate();
     const date = field.value();
     return date && isValid(date) && field.valid()
-      ? `Landing on ${format(date, 'EEEE, MMMM d, yyyy')}.`
+      ? `Landing on ${format(date, DATE_IN_WORDS)}.`
       : 'The landing date on your ticket, like 12/25/2026.';
   });
 
@@ -249,19 +249,9 @@ export class FlightFormPage {
       }
     });
 
-    // Another tab signed out (or in as someone else): this form is no longer
-    // the signed-in guest's, so go to sign-in, which comes back to the form.
-    // It's the address the header's own sign-out uses, so the two agree. A
-    // submit that finds the session gone moves there itself, with a notice,
-    // so it is left to finish.
-    let wasSignedIn = false;
-    effect(() => {
-      if (this.auth.user()?.uid === this.account?.uid) {
-        wasSignedIn = true;
-      } else if (wasSignedIn && !this.submitting()) {
-        void this.router.navigateByUrl('/sign-in');
-      }
-    });
+    // A submit that finds the session gone moves to sign-in itself, with a
+    // notice, so it is left to finish.
+    leaveWhenSignedOut(this.account?.uid, () => this.submitting());
 
     const window = this.window;
     if (window) {

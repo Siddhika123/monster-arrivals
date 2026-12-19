@@ -2,8 +2,10 @@ import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard, skipSignInGuard } from './core/auth.guard';
 import { AuthService } from './core/auth.service';
+import { formUntilSentGuard, sentDetailsResolver } from './done/sent-details';
 
-const placeholder = () => import('./shell/placeholder.page').then((m) => m.PlaceholderPage);
+/** The signed-in guest, which the form and done screens need up front. */
+const currentAccount = () => inject(AuthService).whenReady();
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'flight' },
@@ -21,17 +23,16 @@ export const routes: Routes = [
   {
     path: 'flight',
     title: 'Flight details',
-    canActivate: [authGuard],
-    // The form opens with this guest's saved draft, so it needs the account
-    // up front.
-    resolve: { account: () => inject(AuthService).whenReady() },
+    canActivate: [authGuard, formUntilSentGuard],
+    resolve: { account: currentAccount },
     loadComponent: () => import('./flight/flight-form.page').then((m) => m.FlightFormPage),
   },
   {
     path: 'done',
     title: "You're all set",
     canActivate: [authGuard],
-    loadComponent: placeholder,
+    resolve: { account: currentAccount, sent: sentDetailsResolver },
+    loadComponent: () => import('./done/done.page').then((m) => m.DonePage),
   },
   { path: '**', redirectTo: '' },
 ];
