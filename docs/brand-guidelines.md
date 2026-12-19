@@ -131,11 +131,7 @@ monsterrg.com sets its navigation and headings in **uppercase Lato with wide let
 
 ### Font Loading
 
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
-```
+Lato 400 and 700 are bundled with the app from the `@fontsource/lato` package, listed in the `styles` array in `angular.json`. They are not loaded from Google Fonts, so guests' IP addresses are not sent to Google, and the app needs no second origin. The browser downloads only the character subsets a page uses.
 
 ---
 

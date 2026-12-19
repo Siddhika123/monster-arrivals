@@ -14,7 +14,9 @@ export const FIREBASE_AUTH = new InjectionToken<Auth>('FIREBASE_AUTH', {
   factory: () => {
     const auth = getAuth(initializeApp(environment.firebase));
     if (environment.authEmulatorUrl) {
-      connectAuthEmulator(auth, environment.authEmulatorUrl);
+      // Firebase's "emulator mode" banner is fixed to the bottom of the page,
+      // where it covers the footer in screenshots and accessibility checks.
+      connectAuthEmulator(auth, environment.authEmulatorUrl, { disableWarnings: true });
     }
     return auth;
   },

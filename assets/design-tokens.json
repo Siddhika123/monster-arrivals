@@ -202,6 +202,10 @@
       "footer": {
         "$value": "{primitive.color.accent.500}",
         "$type": "color"
+      },
+      "on-footer": {
+        "$value": "#FFFFFF",
+        "$type": "color"
       }
     },
     "font": {

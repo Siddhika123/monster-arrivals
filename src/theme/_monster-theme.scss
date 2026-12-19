@@ -1,0 +1,96 @@
+// The Monster Arrivals theme: Material 3, set to Monster's exact brand values.
+//
+// Every brand value comes from the CSS variables in assets/design-tokens.css.
+// The generated palette in _theme-colors.scss only supplies tones the brand
+// doesn't define, such as disabled and hover states.
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use './theme-colors' as palette;
+
+// Buttons share Monster's square, tracked-uppercase label style.
+$_button-label: (
+  container-shape: var(--radius-control),
+  label-text-transform: uppercase,
+  label-text-tracking: var(--tracking-button),
+  label-text-size: 15px,
+  label-text-weight: 700,
+);
+
+@function _button-variant($variant, $height) {
+  $tokens: ();
+  @each $name, $value in map.merge($_button-label, (container-height: $height)) {
+    $tokens: map.set($tokens, '#{$variant}-#{$name}', $value);
+  }
+  @return $tokens;
+}
+
+@mixin theme() {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      primary: palette.$primary-palette,
+      tertiary: palette.$tertiary-palette,
+      theme-type: light,
+    ),
+    typography: (
+      plain-family: var(--font-family),
+      brand-family: var(--font-family),
+      bold-weight: 700,
+      // Lato is bundled in 400 and 700 only, so medium text uses 700.
+      medium-weight: 700,
+      regular-weight: 400,
+    ),
+    density: 0,
+  ));
+
+  // The exact brand colors replace the generated tones. Menus, pickers and
+  // panels sit on white like monsterrg.com's panels, not on tinted surfaces.
+  @include mat.theme-overrides((
+    primary: var(--color-primary),
+    on-primary: var(--color-on-primary),
+    primary-container: var(--color-primary-subtle),
+    on-primary-container: var(--color-primary-strong),
+    secondary-container: var(--color-primary-subtle),
+    on-secondary-container: var(--color-primary-strong),
+    error: var(--color-error),
+    background: var(--color-background),
+    on-background: var(--color-text),
+    surface: var(--color-surface),
+    on-surface: var(--color-text),
+    on-surface-variant: var(--color-text-muted),
+    surface-container-lowest: var(--color-surface),
+    surface-container-low: var(--color-surface),
+    surface-container: var(--color-surface),
+    surface-container-high: var(--color-surface),
+    outline: var(--color-border),
+    outline-variant: var(--color-divider),
+  ));
+
+  // Filled buttons are solid Monster Green Dark, not Material's tonal style.
+  @include mat.button-overrides(map.merge(
+    map.merge(
+      _button-variant(filled, var(--button-height)),
+      _button-variant(outlined, var(--button-height))
+    ),
+    map.merge(
+      _button-variant(text, 44px),
+      (
+        filled-container-color: var(--button-primary-bg),
+        filled-label-text-color: var(--button-primary-text),
+        outlined-outline-color: var(--button-secondary-border),
+        outlined-label-text-color: var(--button-secondary-text),
+      )
+    )
+  ));
+
+  @include mat.form-field-overrides((
+    outlined-container-shape: var(--radius-control),
+  ));
+
+  // Keyboard focus on Material components uses the brand focus ring.
+  @include mat.strong-focus-indicators((
+    border-color: var(--color-focus-ring),
+    border-width: var(--focus-ring-width),
+  ));
+}

@@ -29,7 +29,12 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "assets/design-tokens.css",
+              "node_modules/@fontsource/lato/400.css",
+              "node_modules/@fontsource/lato/700.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
