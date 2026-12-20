@@ -136,6 +136,12 @@ interface SentRow {
       color: var(--color-on-primary);
     }
 
+    // The two halves meet on a half pixel when the card is centered, and some
+    // screens then draw a hairline between them. The right half paints over it.
+    .band + .band {
+      box-shadow: -1px 0 var(--color-primary-strong);
+    }
+
     .wide,
     .wide-on-phone {
       grid-column: 1 / -1;
