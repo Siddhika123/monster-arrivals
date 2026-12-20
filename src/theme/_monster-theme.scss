@@ -95,12 +95,15 @@ $_button-label: (
 
   // Material's desktop calendar has no shadow because it expects a tinted
   // surface. Ours is white, so without one it blends into the white card.
-  // It gets the same shadow and corners as the airline and time lists.
+  // It gets the same shadow as the airline and time lists, and all three pop-ups
+  // share the card's corners.
   @include mat.datepicker-overrides((
     calendar-container-elevation-shadow: var(--mat-sys-level2),
     calendar-container-shape: var(--radius-card),
     calendar-container-touch-shape: var(--radius-card),
   ));
+  @include mat.autocomplete-overrides((container-shape: var(--radius-card)));
+  @include mat.timepicker-overrides((container-shape: var(--radius-card)));
 
   // Keyboard focus on Material components uses the brand focus ring.
   @include mat.strong-focus-indicators((

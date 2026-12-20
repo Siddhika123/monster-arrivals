@@ -242,11 +242,11 @@
     },
     "radius": {
       "control": {
-        "$value": "2px",
+        "$value": "6px",
         "$type": "dimension"
       },
       "card": {
-        "$value": "4px",
+        "$value": "8px",
         "$type": "dimension"
       },
       "pill": {
