@@ -124,6 +124,7 @@ monsterrg.com sets its navigation and headings in **uppercase Lato with wide let
 | Page title (H1) | 34px | 26px | 400 | 1.3 | 4px | Uppercase, Monster Green |
 | Group heading (H2) | 18px | 17px | 700 | 1.3 | 0.3px | Sentence, Text Primary ("Your flight", "Your arrival", "Who's coming") |
 | H3 | 20px | 18px | 700 | 1.35 | 0.5px | Sentence |
+| Lead (the one line under the title) | 20px | 18px | 400 | 1.45 | 0 | Sentence |
 | Body | 17px | 16px | 400 | 1.5 | 0 | Sentence |
 | Field label | 15px | 15px | 700 | 1.4 | 0.2px | Sentence |
 | Input text | 16px | 16px | 400 | 1.4 | 0 | Sentence (16px stops iOS zooming in on focus) |
@@ -143,7 +144,7 @@ The source logo is a green and white "Monster" mascot logomark (PNG, 100×106) s
 | Rule | Value |
 |------|-------|
 | Display height | 48px max. The source file is 100×106, so anything larger looks soft on high-DPI screens |
-| Placement | Top left of the app header on white, as on monsterrg.com |
+| Placement | Top left of the app header on white, as on monsterrg.com. On phones Sign out shares its row, and the signed-in address takes one line below |
 | Alt text | "Monster Reservations Group" |
 | Clear space | At least 12px on all sides |
 
@@ -303,4 +304,4 @@ One color, outlined, 24px (Material Symbols Outlined), in Text Muted or the stat
 |---------|------|---------|
 | 1.0 | 2026-12-18 | Initial guidelines from the monsterrg.com extraction, with WCAG AA adjustments |
 | 1.1 | 2026-12-18 | taste-skill review: dropped eyebrows and the diamond ornament, added screen rules and Material overrides, success copy states only what happened |
-| 1.2 | 2026-12-19 | UI/UX audit: 6px and 8px corners, a green band behind the card, screen and panel motion |
+| 1.2 | 2026-12-19 | UI/UX audit: 6px and 8px corners, a green band behind the card, screen and panel motion, a larger lead line, 48px above each form group, a two-row phone header |
