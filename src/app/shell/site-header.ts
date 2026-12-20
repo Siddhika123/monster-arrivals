@@ -45,6 +45,13 @@ import { Component } from '@angular/core';
       margin-inline-start: auto;
     }
 
+    // Phones: the account's own items join this row (see SiteAccount).
+    @media (max-width: 599.98px) {
+      .account {
+        display: contents;
+      }
+    }
+
     @media (min-width: 600px) {
       .header {
         padding-inline: var(--space-xl);

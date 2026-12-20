@@ -41,6 +41,25 @@ import { AuthService } from '../core/auth.service';
       flex-shrink: 0;
       white-space: nowrap;
     }
+
+    // Phones: the address and Sign out join the header row (SiteHeader lets
+    // them), so Sign out sits beside the logo and the address takes one line
+    // underneath. The address stays first in reading order.
+    @media (max-width: 599.98px) {
+      :host {
+        display: contents;
+      }
+
+      .signed-in {
+        order: 2;
+        flex-basis: 100%;
+      }
+
+      button {
+        order: 1;
+        margin-inline-start: auto;
+      }
+    }
   `,
 })
 export class SiteAccount {
