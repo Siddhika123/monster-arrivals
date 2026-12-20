@@ -115,6 +115,7 @@ npm start
 - `src/app/done`: the done screen.
 - `src/app/shell`: the header, footer and icons.
 - `src/theme`: the Angular Material theme.
+- `docs/plan.md`: the plan behind the app: what it had to do, the decisions and trade-offs, what was left out on purpose, and how it was checked.
 - `docs/brand-guidelines.md` and `assets/design-tokens.json`: the Monster look, and the color and spacing values the app uses.
 
 Built with Angular 22 (standalone components, signals, Signal Forms), Angular Material, the Firebase Auth web SDK and Vitest.
