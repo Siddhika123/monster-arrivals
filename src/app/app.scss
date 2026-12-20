@@ -31,11 +31,12 @@
   }
 }
 
-// 600px and up: one white card, centered on the gray page.
+// 600px and up: one white card, centered on the gray page. A band of Monster
+// Green runs behind the card's top edge, so the brand frames the task.
 @media (min-width: 600px) {
   .main {
     padding: var(--space-2xl) var(--space-md);
-    background: transparent;
+    background: linear-gradient(var(--color-primary-strong) 0 160px, transparent 0);
   }
 
   .panel {

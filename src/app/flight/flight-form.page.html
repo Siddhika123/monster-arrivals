@@ -8,7 +8,7 @@
 }
 
 @if (summaryEntries().length > 0) {
-  <app-error-summary class="summary" [entries]="summaryEntries()" />
+  <app-error-summary class="summary" animate.enter="motion-rise" [entries]="summaryEntries()" />
 }
 
 <form class="flight-form" [formRoot]="flightForm">
@@ -148,6 +148,7 @@
     <div
       #outcomePanel
       class="outcome"
+      animate.enter="motion-rise"
       role="alert"
       tabindex="-1"
       aria-labelledby="outcome-title"

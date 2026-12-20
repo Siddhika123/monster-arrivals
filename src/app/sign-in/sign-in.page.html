@@ -1,102 +1,107 @@
 <h1 #heading tabindex="-1">{{ sentTo() ? 'Check your email' : 'Sign in' }}</h1>
 
 @if (sentTo(); as address) {
-  <p class="lead">
-    We sent a sign-in link to <strong class="address">{{ address }}</strong>.
-  </p>
-  <p class="detail">
-    It comes from noreply&#64;monster-arrivals.firebaseapp.com. If it isn't in your inbox, check
-    your spam folder.
-  </p>
+  <!-- Each step rises in, so the switch to "Check your email" reads as progress. -->
+  <div animate.enter="motion-rise">
+    <p class="lead">
+      We sent a sign-in link to <strong class="address">{{ address }}</strong>.
+    </p>
+    <p class="detail">
+      It comes from noreply&#64;monster-arrivals.firebaseapp.com. If it isn't in your inbox, check
+      your spam folder.
+    </p>
 
-  <div class="actions">
-    <div class="resend">
-      <button
-        matButton
-        type="button"
-        class="text-action"
-        [disabled]="(busy() && !resendBusy()) || resendWaitSeconds() > 0"
-        disabledInteractive
-        [aria-disabled]="busy() || resendWaitSeconds() > 0"
-        [class.is-busy]="resendBusy()"
-        [attr.aria-describedby]="resendWaitSeconds() > 0 ? 'resend-wait' : null"
-        (click)="resend()"
-      >
-        {{ resendBusy() ? 'Sending…' : 'Send the link again' }}
-      </button>
-      @if (resendWaitSeconds() > 0) {
-        <p id="resend-wait" class="detail">
-          You can send it again in {{ resendWaitSeconds() }}
-          {{ resendWaitSeconds() === 1 ? 'second' : 'seconds' }}.
-        </p>
+    <div class="actions">
+      <div class="resend">
+        <button
+          matButton
+          type="button"
+          class="text-action"
+          [disabled]="(busy() && !resendBusy()) || resendWaitSeconds() > 0"
+          disabledInteractive
+          [aria-disabled]="busy() || resendWaitSeconds() > 0"
+          [class.is-busy]="resendBusy()"
+          [attr.aria-describedby]="resendWaitSeconds() > 0 ? 'resend-wait' : null"
+          (click)="resend()"
+        >
+          {{ resendBusy() ? 'Sending…' : 'Send the link again' }}
+        </button>
+        @if (resendWaitSeconds() > 0) {
+          <p id="resend-wait" class="detail">
+            You can send it again in {{ resendWaitSeconds() }}
+            {{ resendWaitSeconds() === 1 ? 'second' : 'seconds' }}.
+          </p>
+        }
+      </div>
+      @if (emailMessage(); as message) {
+        <app-sign-in-notice [message]="message" />
       }
+      <button matButton type="button" class="text-action" (click)="useDifferentEmail()">
+        Use a different email
+      </button>
     </div>
-    @if (emailMessage(); as message) {
-      <app-sign-in-notice [message]="message" />
-    }
-    <button matButton type="button" class="text-action" (click)="useDifferentEmail()">
-      Use a different email
-    </button>
   </div>
 } @else {
-  @if (sessionEnded) {
-    <p class="session-ended">
-      <app-icon name="warning" />
-      <span>
-        You were signed out, so your details weren't sent. Sign in with the same account to pick up
-        where you left off.
-      </span>
-    </p>
-  }
-  <p class="lead">Sign in to share your flight details.</p>
+  <div animate.enter="motion-rise">
+    @if (sessionEnded) {
+      <p class="session-ended">
+        <app-icon name="warning" />
+        <span>
+          You were signed out, so your details weren't sent. Sign in with the same account to pick up
+          where you left off.
+        </span>
+      </p>
+    }
+    <p class="lead">Sign in to share your flight details.</p>
 
-  <button
-    matButton="filled"
-    type="button"
-    class="google"
-    [disabled]="busy() && !googleBusy()"
-    disabledInteractive
-    [aria-disabled]="busy()"
-    [class.is-busy]="googleBusy()"
-    (click)="continueWithGoogle()"
-  >
-    <span class="google-mark"><img ngSrc="google-g.svg" width="18" height="18" alt="" /></span>
-    {{ googleBusy() ? 'Opening Google…' : 'Continue with Google' }}
-  </button>
-  @if (googleMessage(); as message) {
-    <app-sign-in-notice class="message" [message]="message" />
-  }
-
-  <p class="separator">or</p>
-
-  <form class="email-form" [formRoot]="emailForm">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
-      <mat-label>Email address</mat-label>
-      <input
-        #emailInput
-        matInput
-        type="email"
-        autocomplete="email"
-        inputmode="email"
-        autocapitalize="none"
-        spellcheck="false"
-        [formField]="emailForm.email"
-      />
-      <mat-hint>We'll email you a link to sign in. No password needed.</mat-hint>
-      <mat-error>{{ emailError() }}</mat-error>
-    </mat-form-field>
     <button
-      matButton="outlined"
-      type="submit"
-      [disabled]="busy() && !emailForm().submitting()"
+      matButton="filled"
+      type="button"
+      class="google"
+      [disabled]="busy() && !googleBusy()"
       disabledInteractive
       [aria-disabled]="busy()"
-      [class.is-busy]="emailForm().submitting()"
+      [class.is-busy]="googleBusy()"
+      (click)="continueWithGoogle()"
     >
-      {{ emailForm().submitting() ? 'Sending…' : 'Email me a link' }}
+      <span class="google-mark"><img ngSrc="google-g.svg" width="18" height="18" alt="" /></span>
+      {{ googleBusy() ? 'Opening Google…' : 'Continue with Google' }}
     </button>
-    @if (emailMessage(); as message) {
-      <app-sign-in-notice [message]="message" />
+    @if (googleMessage(); as message) {
+      <app-sign-in-notice class="message" [message]="message" />
     }
-  </form>
+
+    <p class="separator">or</p>
+
+    <form class="email-form" [formRoot]="emailForm">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+        <mat-label>Email address</mat-label>
+        <input
+          #emailInput
+          matInput
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          autocapitalize="none"
+          spellcheck="false"
+          [formField]="emailForm.email"
+        />
+        <mat-hint>We'll email you a link to sign in. No password needed.</mat-hint>
+        <mat-error>{{ emailError() }}</mat-error>
+      </mat-form-field>
+      <button
+        matButton="outlined"
+        type="submit"
+        [disabled]="busy() && !emailForm().submitting()"
+        disabledInteractive
+        [aria-disabled]="busy()"
+        [class.is-busy]="emailForm().submitting()"
+      >
+        {{ emailForm().submitting() ? 'Sending…' : 'Email me a link' }}
+      </button>
+      @if (emailMessage(); as message) {
+        <app-sign-in-notice [message]="message" />
+      }
+    </form>
+  </div>
 }

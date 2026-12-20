@@ -50,6 +50,26 @@ h1[tabindex='-1']:focus {
   outline-offset: var(--focus-ring-offset);
 }
 
+// Motion at the brand guide's step-change speed: a screen or panel rises a
+// little as it appears. It fills backwards only, so nothing keeps a transform
+// once it has landed. The reduced-motion rule below skips straight to the end.
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-sm));
+  }
+}
+
+// Each screen, as the router shows it.
+router-outlet + * {
+  animation: rise-in var(--motion-slow) ease-out backwards;
+}
+
+// A panel that appears within a screen. Templates apply it with animate.enter.
+.motion-rise {
+  animation: rise-in var(--motion-slow) ease-out backwards;
+}
+
 @media (min-width: 600px) {
   body {
     font-size: 1.0625rem;
