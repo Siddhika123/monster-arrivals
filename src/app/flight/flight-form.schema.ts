@@ -47,6 +47,7 @@ const FAR_DATE_MESSAGE = 'Choose a date within the next year.';
 const AIRLINE_CODE = '(?:(?!\\d\\d)[A-Z\\d]{2}|[A-Z]{3})';
 const FLIGHT_NUMBER_PATTERN = new RegExp(`^${AIRLINE_CODE}\\d{1,4}[A-Z]?$`);
 const AIRLINE_CODE_PATTERN = new RegExp(`^${AIRLINE_CODE}$`);
+const FLIGHT_NUMBER_PARTS = new RegExp(`^(${AIRLINE_CODE})(\\d{1,4}[A-Z]?)$`);
 
 /**
  * The earliest arrival date the form accepts: today's date in UTC−12, the
@@ -65,6 +66,15 @@ export function earliestArrivalDate(): Date {
 
 export function latestArrivalDate(): Date {
   return addYears(earliestArrivalDate(), 1);
+}
+
+/**
+ * A compact flight number with a space after the airline code, as a boarding
+ * pass prints it: `B6123` becomes `B6 123`. Anything else comes back unchanged.
+ */
+export function spaceFlightNumber(compact: string): string {
+  const parts = FLIGHT_NUMBER_PARTS.exec(compact);
+  return parts ? `${parts[1]} ${parts[2]}` : compact;
 }
 
 /** True for a compact flight number that holds only an airline code, such as `AA`. */

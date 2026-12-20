@@ -4,7 +4,12 @@ import { FieldTree, form } from '@angular/forms/signals';
 import { vi } from 'vitest';
 import { inTimeZone } from '../../testing/time-zone';
 import { normalizeFlightNumber } from './flight-info.api';
-import { fieldErrorMessage, FlightFormModel, flightFormSchema } from './flight-form.schema';
+import {
+  fieldErrorMessage,
+  FlightFormModel,
+  flightFormSchema,
+  spaceFlightNumber,
+} from './flight-form.schema';
 
 const VALID: FlightFormModel = {
   airline: 'JetBlue',
@@ -96,6 +101,19 @@ describe('flightFormSchema', () => {
       expect(messageFor('flightNumber', number)).toBe(
         'Enter the airline code and up to 4 digits, like AA 1234.',
       );
+    });
+
+    it.each([
+      ['B6123', 'B6 123'],
+      ['AAL1234', 'AAL 1234'],
+      ['U28001', 'U2 8001'],
+      ['AA1234A', 'AA 1234A'],
+    ])('prints %s as %s, the way a boarding pass does', (compact, spaced) => {
+      expect(spaceFlightNumber(compact)).toBe(spaced);
+    });
+
+    it('leaves a flight number it does not recognize as it is', () => {
+      expect(spaceFlightNumber('12345')).toBe('12345');
     });
   });
 

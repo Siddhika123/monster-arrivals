@@ -69,7 +69,7 @@ describe('Done screen', () => {
     ]);
   }
 
-  it('confirms the details arrived and lists exactly what was sent', async () => {
+  it('confirms the details arrived and lists what was sent', async () => {
     storage.saveDoneSummary('user-a', SENT);
     await open('/done');
 
@@ -80,7 +80,8 @@ describe('Done screen', () => {
     );
     expect(sentRows()).toEqual([
       ['Airline', 'JetBlue'],
-      ['Flight number', 'B6123'],
+      // Sent compact; shown with its space, as on the guest's boarding pass.
+      ['Flight number', 'B6 123'],
       ['Arrival date', 'Friday, December 25, 2026'],
       ['Arrival time', '14:30'],
       ['Number of guests', '2'],
