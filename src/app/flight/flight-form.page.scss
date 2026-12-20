@@ -1,0 +1,107 @@
+:host {
+  display: block;
+}
+
+.lead {
+  margin-top: var(--space-sm);
+}
+
+.restored {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-primary-subtle);
+  border-radius: var(--radius-card);
+}
+
+.summary {
+  margin-top: var(--space-lg);
+}
+
+.flight-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+// Sentence-case group headings, the way a boarding pass reads. With the
+// form's gap, 48px sits above each one against 16px between fields, so the
+// three groups read as groups.
+h2 {
+  margin-top: var(--space-xl);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.3px;
+}
+
+h2:first-child {
+  margin-top: 0;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.airline-option {
+  display: inline-flex;
+  gap: var(--space-sm);
+}
+
+.airline-code {
+  color: var(--color-text-muted);
+}
+
+.outcome {
+  margin-top: var(--space-sm);
+  padding: var(--space-md);
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius-card);
+}
+
+.outcome:focus-visible {
+  outline-offset: var(--focus-ring-offset);
+}
+
+.outcome-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-error);
+}
+
+.outcome-title + p {
+  margin-top: var(--space-sm);
+}
+
+.send {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.outcome + .send {
+  margin-top: 0;
+}
+
+.submit {
+  width: 100%;
+}
+
+// The working button keeps its color; it only reads as unavailable.
+.is-busy {
+  cursor: progress;
+}
+
+.send-note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 600px) {
+  h2 {
+    font-size: 1.125rem;
+  }
+}

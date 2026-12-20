@@ -55,6 +55,7 @@
   --color-error: #B3261E;
   --color-info: #1A2236;
   --color-footer: #1A2236;
+  --color-on-footer: #FFFFFF;
   --font-family: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --space-xs: 4px;
   --space-sm: 8px;
@@ -62,8 +63,8 @@
   --space-lg: 24px;
   --space-xl: 32px;
   --space-2xl: 48px;
-  --radius-control: 2px;
-  --radius-card: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
   --radius-pill: 9999px;
   --tracking-title: 4px;
   --tracking-button: 2px;

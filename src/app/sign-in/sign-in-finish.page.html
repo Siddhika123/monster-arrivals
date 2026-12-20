@@ -1,0 +1,41 @@
+<h1 tabindex="-1">Finish signing in</h1>
+
+@if (step() === 'working') {
+  <p class="lead" role="status">Signing you in…</p>
+} @else {
+  @if (step() === 'confirm') {
+    <p class="lead">To finish signing in, enter the email address this link was sent to.</p>
+  }
+  @if (message(); as message) {
+    <app-sign-in-notice class="message" [message]="message" />
+  }
+
+  <form class="email-form step-form" [formRoot]="emailForm">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+      <mat-label>Email address</mat-label>
+      <input
+        #emailInput
+        matInput
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="none"
+        spellcheck="false"
+        [formField]="emailForm.email"
+      />
+      <mat-error>{{ emailError() }}</mat-error>
+    </mat-form-field>
+    <button
+      matButton="filled"
+      type="submit"
+      [aria-disabled]="emailForm().submitting()"
+      [class.is-busy]="emailForm().submitting()"
+    >
+      @if (step() === 'failed') {
+        {{ emailForm().submitting() ? 'Sending…' : 'Send a new link' }}
+      } @else {
+        {{ emailForm().submitting() ? 'Signing you in…' : 'Sign in' }}
+      }
+    </button>
+  </form>
+}

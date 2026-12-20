@@ -1,0 +1,50 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+// Phones: the screen sits edge to edge on white, using the full width.
+.main {
+  flex: 1;
+  background: var(--color-surface);
+}
+
+.panel {
+  padding: var(--space-lg) var(--space-md);
+}
+
+// Restoring a session usually takes a moment. The text only appears if it
+// takes longer, so a fast restore doesn't flash it.
+.loading {
+  color: var(--color-text-muted);
+  animation: appear-late 1ms 400ms both;
+}
+
+@keyframes appear-late {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+// 600px and up: one white card, centered on the gray page. A band of Monster
+// Green runs behind the card's top edge, so the brand frames the task.
+@media (min-width: 600px) {
+  .main {
+    padding: var(--space-2xl) var(--space-md);
+    background: linear-gradient(var(--color-primary-strong) 0 160px, transparent 0);
+  }
+
+  .panel {
+    max-width: 560px;
+    margin-inline: auto;
+    padding: var(--space-xl);
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+}

@@ -1,6 +1,6 @@
 # Brand Guidelines v1.0: Monster Arrivals
 
-> Last updated: 2026-12-18
+> Last updated: 2026-12-19
 > Status: Draft
 > Source: the visual theme of monsterrg.com (Monster Reservations Group's public website). Extracted with Dembrandt v0.49.0 from `/`, `/about-us/` and `/contact/`, then checked against a screenshot of the home page. Accessibility adjustments are called out where they differ from the source.
 
@@ -14,7 +14,7 @@
 | Primary Font | Lato |
 | Voice | Warm, Clear, Reassuring |
 
-**Goal:** a guest who taps the link in a Monster email should feel they never left monsterrg.com. Same greens, same Lato type, same tracked uppercase headings, same crisp corners. On top of that, the form has to meet modern mobile and accessibility standards.
+**Goal:** a guest who taps the link in a Monster email should feel they never left monsterrg.com. Same greens, same Lato type, same tracked uppercase headings. On top of that, the form has to meet modern mobile and accessibility standards.
 
 ### Familiar, not old
 
@@ -29,6 +29,7 @@ The app should feel like **the next version of monsterrg.com, not a copy of it**
 | Elementor's `#61CE70`, the diamond divider, uppercase eyebrows | **Drop.** Clutter, not brand |
 | Two fonts (Lato + Livvic) | **One font:** Lato |
 | 1px to 8px ad-hoc spacing | **Upgrade** to a 4px-based scale with generous whitespace |
+| Square corners | **Upgrade** to softly rounded corners (6px controls, 8px cards). Corners are execution, not recognition |
 
 **When brand and the UI/UX skills disagree, decide in this order:**
 
@@ -123,6 +124,7 @@ monsterrg.com sets its navigation and headings in **uppercase Lato with wide let
 | Page title (H1) | 34px | 26px | 400 | 1.3 | 4px | Uppercase, Monster Green |
 | Group heading (H2) | 18px | 17px | 700 | 1.3 | 0.3px | Sentence, Text Primary ("Your flight", "Your arrival", "Who's coming") |
 | H3 | 20px | 18px | 700 | 1.35 | 0.5px | Sentence |
+| Lead (the one line under the title) | 20px | 18px | 400 | 1.45 | 0 | Sentence |
 | Body | 17px | 16px | 400 | 1.5 | 0 | Sentence |
 | Field label | 15px | 15px | 700 | 1.4 | 0.2px | Sentence |
 | Input text | 16px | 16px | 400 | 1.4 | 0 | Sentence (16px stops iOS zooming in on focus) |
@@ -131,11 +133,7 @@ monsterrg.com sets its navigation and headings in **uppercase Lato with wide let
 
 ### Font Loading
 
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
-```
+Lato 400 and 700 are bundled with the app from the `@fontsource/lato` package, listed in the `styles` array in `angular.json`. They are not loaded from Google Fonts, so guests' IP addresses are not sent to Google, and the app needs no second origin. The browser downloads only the character subsets a page uses.
 
 ---
 
@@ -146,7 +144,7 @@ The source logo is a green and white "Monster" mascot logomark (PNG, 100×106) s
 | Rule | Value |
 |------|-------|
 | Display height | 48px max. The source file is 100×106, so anything larger looks soft on high-DPI screens |
-| Placement | Top left of the app header on white, as on monsterrg.com |
+| Placement | Top left of the app header on white, as on monsterrg.com. On phones Sign out shares its row, and the signed-in address takes one line below |
 | Alt text | "Monster Reservations Group" |
 | Clear space | At least 12px on all sides |
 
@@ -189,16 +187,16 @@ taste-copywriting writes the final wording for every label and message.
 
 ### Buttons
 
-Square-cornered and uppercase, as on monsterrg.com ("SEND US A MESSAGE": 1px green outline, 0 radius, 12px padding).
+Uppercase, as on monsterrg.com ("SEND US A MESSAGE": 1px green outline, 0 radius, 12px padding), with softly rounded corners.
 
 | Type | Background | Text | Border | Border Radius | Min height |
 |------|------------|------|--------|---------------|------------|
-| Primary | #2A6226 | #FFFFFF | none | 2px | 48px |
-| Primary hover | #34762F | #FFFFFF | none | 2px | 48px |
-| Secondary | Transparent | #34762F | 1px solid #34762F | 2px | 48px |
-| Tertiary (text) | Transparent | #34762F | none | 2px | 44px |
+| Primary | #2A6226 | #FFFFFF | none | 6px | 48px |
+| Primary hover | #34762F | #FFFFFF | none | 6px | 48px |
+| Secondary | Transparent | #34762F | 1px solid #34762F | 6px | 48px |
+| Tertiary (text) | Transparent | #34762F | none | 6px | 44px |
 
-The site uses 0px corners. Here they are 2px, which still reads as square but softens the focus ring.
+The site uses 0px corners. Here they are 6px: square corners were the site's execution, not its identity, and the softer shape reads as current without competing with the greens and the tracked title.
 
 ### Inputs
 
@@ -207,7 +205,7 @@ The site uses 0px corners. Here they are 2px, which still reads as square but so
 | Style | Outlined | Matches the site's 1px-border inputs |
 | Height | 56px | The site's 26px inputs are too small for touch. 56px is the Material outlined default |
 | Border | 1px #8C8C8C; 2px #34762F on focus; 2px #B3261E on error | |
-| Border Radius | 2px | Matches the site |
+| Border Radius | 6px | Same as buttons |
 | Background | #FFFFFF | |
 
 ### Ornament: not used
@@ -225,6 +223,8 @@ Cards use the site's softest shadow: `0 8px 10px rgba(0,0,0,0.25)` at reduced op
 | Input focus | 200ms | ease |
 | Button hover and press | 150ms | ease |
 | Panel or step change | 300ms | ease |
+| Screen change, error summary, failure panel | 300ms | ease-out: fades in and rises 8px |
+| Success mark | 200ms pop, then a 300ms check draw | ease-out |
 
 All motion turns off under `prefers-reduced-motion: reduce`.
 
@@ -245,9 +245,9 @@ The extracted spacing (1px to 8px) is Elementor noise, not a system. Use a 4px b
 
 | Element | Radius |
 |---------|--------|
-| Buttons | 2px |
-| Inputs | 2px |
-| Cards | 4px |
+| Buttons | 6px |
+| Inputs | 6px |
+| Cards and pop-up lists | 8px |
 | Chips | 9999px |
 
 ---
@@ -261,7 +261,7 @@ monsterrg.com is a marketing site, but this app is a task. No hero image, no wel
 ### Layout
 
 - **Phones (under 600px):** the form sits edge to edge on white with 16px side padding. No card floating on gray, which wastes width.
-- **600px and up:** a white card (max 560px wide, `--shadow-card`, 4px radius) centered on the Stone Gray Light background, like the site's white panels on gray.
+- **600px and up:** a white card (max 560px wide, `--shadow-card`, 8px radius) centered on the Stone Gray Light background, like the site's white panels on gray. A band of Monster Green Dark runs behind the top of the card, so the brand color frames the task without a banner or copy.
 - One column at every width. A form reads top to bottom.
 
 ### Field grouping
@@ -275,7 +275,7 @@ Group the fields the way a boarding pass reads, under sentence-case group headin
 ### Success screen
 
 - Show it only when the endpoint returns `true`. Never on a guess or a timeout.
-- Show a summary of exactly what was sent, so the guest can check it.
+- Show a summary of exactly what was sent, so the guest can check it. Lay it out like a boarding pass: airline and flight number large in a green band, then date, time, guests and comments. The flight number keeps the space after the airline code (B6 123), as on the guest's ticket.
 - Say only what happened ("We've received your flight details"). Don't promise anything the app doesn't do.
 - No primary "Submit another" button. The guest is done. At most, a quiet text link to correct a mistake.
 
@@ -285,7 +285,7 @@ Material 3 defaults will drift the app away from the brand unless they're overri
 
 | M3 default | Override to |
 |------------|-------------|
-| Pill-shaped buttons (fully rounded) | 2px corners (`--radius-control`) |
+| Pill-shaped buttons (fully rounded) | 6px corners (`--radius-control`) |
 | Roboto | Lato |
 | A palette generated from a seed color (shifts the exact greens) | System color tokens set to the exact brand hex values from `assets/design-tokens.css` |
 | Tonal (light green) filled buttons | Solid Monster Green Dark with white text |
@@ -304,3 +304,4 @@ One color, outlined, 24px (Material Symbols Outlined), in Text Muted or the stat
 |---------|------|---------|
 | 1.0 | 2026-12-18 | Initial guidelines from the monsterrg.com extraction, with WCAG AA adjustments |
 | 1.1 | 2026-12-18 | taste-skill review: dropped eyebrows and the diamond ornament, added screen rules and Material overrides, success copy states only what happened |
+| 1.2 | 2026-12-19 | UI/UX audit: 6px and 8px corners, a green band behind the card, screen and panel motion, a larger lead line, 48px above each form group, a two-row phone header |

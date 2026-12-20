@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+
+.lead {
+  margin-top: var(--space-sm);
+}
+
+.session-ended {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  color: var(--color-warning);
+}
+
+.session-ended app-icon {
+  margin-top: -1px;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.lead + .detail {
+  margin-top: var(--space-md);
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+.google,
+.email-form button {
+  width: 100%;
+}
+
+.google {
+  margin-top: var(--space-lg);
+}
+
+// Google's mark keeps its own colors on a white tile, as Google asks.
+.google-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: var(--space-sm);
+  background: var(--color-surface);
+  border-radius: var(--radius-control);
+}
+
+.message {
+  display: block;
+  margin-top: var(--space-sm);
+}
+
+// "or" sits between two hairlines, so the two ways to sign in read as
+// alternatives rather than steps.
+.separator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-block: var(--space-lg);
+  color: var(--color-text-muted);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--color-divider);
+  }
+}
+
+.email-form,
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.actions,
+.step-form {
+  margin-top: var(--space-lg);
+}
+
+// On "Check your email" the real next step is the guest's inbox, so the
+// actions here are quiet text buttons, lined up with the text above.
+.actions {
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.resend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.text-action {
+  margin-inline-start: calc(-1 * var(--mat-button-text-horizontal-padding, 12px));
+}
+
+// The tapped button keeps its color while it works; only the others grey out.
+.is-busy {
+  cursor: progress;
+}
+
+mat-form-field {
+  width: 100%;
+}
