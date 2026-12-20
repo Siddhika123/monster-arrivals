@@ -24,9 +24,11 @@
   margin-top: var(--space-lg);
 }
 
-// Sentence-case group headings, the way a boarding pass reads.
+// Sentence-case group headings, the way a boarding pass reads. With the
+// form's gap, 48px sits above each one against 16px between fields, so the
+// three groups read as groups.
 h2 {
-  margin-top: var(--space-md);
+  margin-top: var(--space-xl);
   font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.3;

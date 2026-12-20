@@ -38,6 +38,12 @@ h1 {
   text-transform: uppercase;
 }
 
+// The one line under each page title reads a step above body text.
+.lead {
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
 // Headings take focus after navigation so screen readers start there.
 // They aren't controls, so they don't show a focus ring.
 h1[tabindex='-1']:focus {
@@ -77,6 +83,10 @@ router-outlet + * {
 
   h1 {
     font-size: 2.125rem;
+  }
+
+  .lead {
+    font-size: 1.25rem;
   }
 }
 
